@@ -1,107 +1,162 @@
-#include <stdio.h>    // Include standard I/O functions (printf, etc.)
-#include <stdlib.h>   // Include general utilities (e.g., malloc, free)
+// Include standard I/O functions such as printf and scanf
+#include <stdio.h>    
 
-// calculate_mean: compute average of an integer array
-double calculate_mean(const int *arr, int n) {           // Function takes a pointer to int array and its length
-    double sum = 0.0;                                     // Accumulator for sum
-    for (int i = 0; i < n; i++) {                         // Loop through all elements
-        sum += arr[i];                                    // Add current element to sum
+// Include general utilities such as malloc and free
+#include <stdlib.h>   
+
+// Function to compute average of an integer array
+double calculate_mean(const int *arr, int n) {           
+    // Variable to accumulate the sum of elements
+    double sum = 0.0;                                     
+    // Loop through each element in the array
+    for (int i = 0; i < n; i++) {                         
+        // Add current element to sum
+        sum += arr[i];                                    
     }
-    return sum / n;                                       // Return average as double
+    // Return the average as a double
+    return sum / n;                                       
 }
 
-// swap: helper to exchange two integers (used by bubble sort)
-static void swap(int *a, int *b) {                        // Takes addresses of two integers
-    int t = *a;                                           // Store first value temporarily
-    *a = *b;                                              // Assign second value into first
-    *b = t;                                               // Put temporary (original first) into second
+// Function to swap two integers (used by bubble sort)
+static void swap(int *a, int *b) {                        
+    // Temporarily store the first value
+    int t = *a;                                           
+    // Assign second value to first
+    *a = *b;                                              
+    // Assign stored value to second
+    *b = t;                                               
 }
 
-// sort_array: in-place ascending bubble sort
-void sort_array(int *arr, int n) {                        // Sorts the given array of length n
-    for (int i = 0; i < n - 1; i++) {                     // Outer pass from 0 to n-2
-        for (int j = 0; j < n - i - 1; j++) {             // Inner pass shrinks as largest bubbles to the end
-            if (arr[j] > arr[j + 1]) {                    // If adjacent pair out of order
-                swap(&arr[j], &arr[j + 1]);               // Swap them
+// Function to sort an array in ascending order using bubble sort
+void sort_array(int *arr, int n) {                        
+    // Outer loop runs n-1 times
+    for (int i = 0; i < n - 1; i++) {                     
+        // Inner loop decreases in range each pass
+        for (int j = 0; j < n - i - 1; j++) {             
+            // If elements are in wrong order, swap them
+            if (arr[j] > arr[j + 1]) {                    
+                swap(&arr[j], &arr[j + 1]);               
             }
         }
     }
 }
 
-// calculate_median: median of integer array (makes a copy to avoid mutating input)
-double calculate_median(const int *arr, int n) {          // Returns median as double
-    int *copy = (int *)malloc(n * sizeof(int));           // Allocate copy to sort without changing original
-    for (int i = 0; i < n; i++) copy[i] = arr[i];         // Copy elements one by one
-    sort_array(copy, n);                                  // Sort the copied array
-    double med;                                           // Variable to hold median
-    if (n % 2 == 0) {                                     // If even number of elements
-        med = (copy[n / 2 - 1] + copy[n / 2]) / 2.0;      // Average of two middle values
-    } else {                                              // If odd number of elements
-        med = copy[n / 2];                                // Middle element directly
+// Function to calculate median of an integer array without altering the original
+double calculate_median(const int *arr, int n) {          
+    // Allocate memory for a copy of the array
+    int *copy = (int *)malloc(n * sizeof(int));           
+    // Copy elements from original array to copy
+    for (int i = 0; i < n; i++) copy[i] = arr[i];         
+    // Sort the copied array
+    sort_array(copy, n);                                  
+    // Variable to hold median
+    double med;                                           
+    // If number of elements is even
+    if (n % 2 == 0) {                                     
+        // Median is the average of two middle values
+        med = (copy[n / 2 - 1] + copy[n / 2]) / 2.0;      
+    } 
+    // If number of elements is odd
+    else {                                                
+        // Median is the middle element
+        med = copy[n / 2];                                
     }
-    free(copy);                                           // Free allocated memory
-    return med;                                           // Return computed median
+    // Free the memory allocated for copy
+    free(copy);                                           
+    // Return the calculated median
+    return med;                                           
 }
 
-// calculate_modes: compute all modes (most frequent values) into modes_out; return count
-int calculate_modes(const int *arr, int n, int *modes_out) { // modes_out must have capacity at least n
-    int *copy = (int *)malloc(n * sizeof(int));           // Allocate a working copy for sorting
-    for (int i = 0; i < n; i++) copy[i] = arr[i];         // Copy input array
-    sort_array(copy, n);                                  // Sort to group equal values together
+// Function to calculate mode(s) of an integer array
+int calculate_modes(const int *arr, int n, int *modes_out) { 
+    // Allocate a copy of the array for sorting
+    int *copy = (int *)malloc(n * sizeof(int));           
+    // Copy elements into the working array
+    for (int i = 0; i < n; i++) copy[i] = arr[i];         
+    // Sort the working copy
+    sort_array(copy, n);                                  
 
-    int max_count = 1;                                    // Track maximum frequency seen so far
-    int curr_count = 1;                                   // Current run length
-    // First pass: determine max_count
-    for (int i = 1; i < n; i++) {                         // Iterate through sorted values
-        if (copy[i] == copy[i - 1]) {                     // If same as previous, extend run
-            curr_count++;                                 // Increment current count
-        } else {                                          // Run ended
-            if (curr_count > max_count) max_count = curr_count; // Update maximum if needed
-            curr_count = 1;                               // Reset for new value
+    // Track maximum frequency found
+    int max_count = 1;                                    
+    // Track current frequency count
+    int curr_count = 1;                                   
+    // Loop through sorted array to find maximum frequency
+    for (int i = 1; i < n; i++) {                         
+        // If same as previous element, increase count
+        if (copy[i] == copy[i - 1]) {                     
+            curr_count++;                                 
+        } 
+        // If different, check and reset count
+        else {                                            
+            if (curr_count > max_count) max_count = curr_count; 
+            curr_count = 1;                               
         }
     }
-    if (curr_count > max_count) max_count = curr_count;   // Account for final run
+    // Final check after loop ends
+    if (curr_count > max_count) max_count = curr_count;   
 
-    int out_count = 0;                                    // Number of modes written to modes_out
-    curr_count = 1;                                       // Reset current count for second pass
-    // Second pass: collect all values whose run length equals max_count
-    for (int i = 1; i < n; i++) {                         // Iterate again to detect runs
-        if (copy[i] == copy[i - 1]) {                     // Extend run if same value
-            curr_count++;                                  // Increment run length
-        } else {                                          // Run ended; check if it was a mode
-            if (curr_count == max_count) {                // If this run matches max frequency
-                modes_out[out_count++] = copy[i - 1];     // Add value to modes_out
+    // Count of modes found so far
+    int out_count = 0;                                    
+    // Reset count for second pass
+    curr_count = 1;                                       
+    // Loop again to collect all modes
+    for (int i = 1; i < n; i++) {                         
+        if (copy[i] == copy[i - 1]) {                     
+            curr_count++;                                 
+        } 
+        else {                                            
+            if (curr_count == max_count) {                
+                // Store mode value in output array
+                modes_out[out_count++] = copy[i - 1];     
             }
-            curr_count = 1;                               // Reset for next value
+            curr_count = 1;                               
         }
     }
-    if (curr_count == max_count) {                        // Handle last run after loop
-        modes_out[out_count++] = copy[n - 1];             // Add last value if it is a mode
+    // Handle the last run in array
+    if (curr_count == max_count) {                        
+        modes_out[out_count++] = copy[n - 1];             
     }
 
-    free(copy);                                           // Free working copy
-    return out_count;                                     // Return number of modes collected
+    // Free working copy
+    free(copy);                                           
+    // Return total number of modes found
+    return out_count;                                     
 }
 
-int main(void) {                                          // Program entry point
-    int data[] = {4, 2, 5, 2, 3, 2, 8, 5, 5};             // Sample input array
-    int n = (int)(sizeof(data) / sizeof(data[0]));        // Compute number of elements
+// Main function - program entry point
+int main(void) {                                          
+    // Declare and initialize sample array
+    int data[] = {4, 2, 5, 2, 3, 2, 8, 5, 5};             
+    // Find the number of elements in the array
+    int n = (int)(sizeof(data) / sizeof(data[0]));        
 
-    double mean = calculate_mean(data, n);                // Compute mean
-    double median = calculate_median(data, n);            // Compute median
+    // Calculate mean
+    double mean = calculate_mean(data, n);                
+    // Calculate median
+    double median = calculate_median(data, n);            
 
-    int *modes = (int *)malloc(n * sizeof(int));          // Allocate buffer to hold modes
-    int mode_count = calculate_modes(data, n, modes);     // Fill modes buffer and get count
+    // Allocate memory for storing modes
+    int *modes = (int *)malloc(n * sizeof(int));          
+    // Get the modes and the count
+    int mode_count = calculate_modes(data, n, modes);     
 
-    printf("Mean: %.2f\n", mean);                         // Print mean to two decimals
-    printf("Median: %.2f\n", median);                     // Print median to two decimals
-    printf("Mode(s): ");                                  // Label for modes
-    for (int i = 0; i < mode_count; i++) {                // Loop through modes
-        printf("%d", modes[i]);                           // Print each mode value
-        if (i + 1 < mode_count) printf(", ");             // Print separator if not last
+    // Print the mean
+    printf("Mean: %.2f\n", mean);                         
+    // Print the median
+    printf("Median: %.2f\n", median);                     
+    // Print all modes
+    printf("Mode(s): ");                                  
+    for (int i = 0; i < mode_count; i++) {                
+        printf("%d", modes[i]);                           
+        if (i + 1 < mode_count) printf(", ");             
     }
-    printf("\n");                                         // End line after modes
+    // Print newline after modes
+    printf("\n");                                         
 
-    free(modes);                                          // Free modes buffer
-    return 0;                                             // Exit with success status
+    // Free memory allocated for modes
+    free(modes);                                          
+    // End program successfully
+    return 0;                                             
 }
+
+ 
